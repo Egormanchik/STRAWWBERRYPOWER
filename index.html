@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STRAWBERRY WORLD 🍓</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com""")/>>
+    <style>
+        :root { 
+            --berry-red: #FF3040; 
+            --leaf-green: #2E7D32; 
+            --soft-pink: #FFF5F5;
+        }
+
+        body {
+            font-family: 'Arial Black', sans-serif; margin: 0;
+            background-color: var(--soft-pink); color: var(--berry-red);
+            overflow-x: hidden; text-align: center;
+            /* КУРСОР-КЛУБНИЧКА */
+            cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org' width='40' height='40' style='font-size:24px;'><text y='50%'>🍓</text></svg>"), auto;
+        }
+
+        .bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+        .float-s { position: absolute; animation: float 8s infinite linear; opacity: 0.3; font-size: 2.5rem; }
+        @keyframes float { 
+            0% { transform: translateY(110vh) rotate(0deg); } 
+            100% { transform: translateY(-10vh) rotate(360deg); } 
+        }
+        
+        .container { max-width: 800px; margin: 0 auto; padding: 40px 20px; }
+        h1 { 
+            font-size: 4.5rem; text-transform: uppercase; 
+            color: var(--berry-red); -webkit-text-stroke: 2px var(--leaf-green); 
+            margin-bottom: 10px; 
+        }
+        
+        /* ГЛАВНАЯ КЛУБНИКА */
+        #hero-berry {
+            font-size: 180px; cursor: pointer; display: inline-block;
+            transition: transform 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            user-select: none; filter: drop-shadow(0 15px 15px rgba(255,48,64,0.3));
+        }
+        #hero-berry:active { transform: scale(0.7) rotate(-20deg); }
+
+        .card {
+            background: white; padding: 25px; margin: 25px 0; border-radius: 30px;
+            box-shadow: 10px 10px 0px var(--leaf-green); border: 4px solid var(--berry-red);
+            transform: scale(0.9); opacity: 0; transition: 0.6s ease-out; text-align: left;
+        }
+        .card.show { transform: scale(1); opacity: 1; }
+        .card h2 { margin-top: 0; color: var(--leaf-green); }
+
+        #score { 
+            position: fixed; top: 20px; left: 20px; background: var(--berry-red); 
+            color: white; padding: 12px 25px; border-radius: 50px; 
+            font-size: 1.4rem; z-index: 1000; border: 3px solid white;
+        }
+        
+        #run-btn {
+            position: relative; padding: 15px 30px; background: white;
+            border: 3px solid var(--leaf-green); border-radius: 20px;
+            cursor: pointer; font-weight: bold; font-size: 1.1rem; color: var(--berry-red);
+        }
+
+        .particle { position: absolute; pointer-events: none; animation: p-fly 0.8s forwards; font-size: 28px; z-index: 999; }
+        @keyframes p-fly { 
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 
+            100% { opacity: 0; transform: translate(var(--mx), var(--my)) scale(0) rotate(720deg); } 
+        }
+
+        .disco-mode { animation: disco 0.2s infinite; }
+        @keyframes disco { 
+            0% { background: #ff0055; } 50% { background: #2ecc71; } 100% { background: #ffffff; } 
+        }
+    </style>
+</head>
+<body id="b">
+
+<div id="score">🍓 Ягод собрано: 0</div>
+<div class="bg" id="bg"></div>
+
+<div class="container">
+    <header class="animate__animated animate__heartBeat">
+        <h1>BERRY BOMB</h1>
+        <div id="hero-berry" title="Кликай меня!">🍓</div>
+        <p style="font-size: 1.2rem;">Нажми 5 раз на клубничку для СУПЕР-ДИСКО!</p>
+        <button id="run-btn">Терпеть не могу клубнику</button>
+    </header>
+
+    <div class="card">
+        <h2>🍓 Это не ягода!</h2>
+        <p>С точки зрения ботаники клубника — это <b>многоорешек</b>. А те желтые точки на ней — это и есть настоящие плоды (орешки).</p>
+    </div>
+    <div class="card">
+        <h2>🧬 Роза? Серьезно?</h2>
+        <p>Клубника относится к семейству <b>Розовых</b>. Так что она — близкий родственник розы и шиповника.</p>
+    </div>
+    <div class="card">
+        <h2>👑 Королева витамина С</h2>
+        <p>В горсти клубники витамина С больше, чем в целом апельсине. Это идеальный заряд для иммунитета!</p>
+    </div>
+    <div class="card">
+        <h2>🌍 Древняя ягода</h2>
+        <p>Клубника росла еще во времена Древнего Рима, но тогда ее использовали в основном как лекарство.</p>
+    </div>
+</div>
+
+<script>
+    let count = 0;
+    let discoClicks = 0;
+    const b = document.getElementById('b');
+    const hero = document.getElementById('hero-berry');
+    const score = document.getElementById('score');
+    const anims = ['animate__pulse', 'animate__rubberBand', 'animate__shakeX', 'animate__tada'];
+
+    // Создаем летающие клубнички на фоне
+    const bg = document.getElementById('bg');
+    for(let i=0; i<20; i++) {
+        const s = document.createElement('div');
+        s.className = 'float-s'; s.innerText = '🍓';
+        s.style.left = Math.random()*100+'vw'; 
+        s.style.animationDuration = (Math.random()*5 + 5)+'s';
+        s.style.animationDelay = Math.random()*5+'s';
+        bg.appendChild(s);
+    }
+
+    // Обработка клика
+    document.addEventListener('mousedown', (e) => {
+        count++;
+        score.innerText = `🍓 Ягод собрано: ${count}`;
+        
+        // Клубничный взрыв (частицы)
+        for(let i=0; i<7; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle'; p.innerText = '🍓';
+            p.style.left = e.pageX+'px'; p.style.top = e.pageY+'px';
+            p.style.setProperty('--mx', (Math.random()-0.5)*400+'px');
+            p.style.setProperty('--my', (Math.random()-0.5)*400+'px');
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 800);
+        }
+
+        // Анимация главной клубники
+        if(e.target === hero) {
+            discoClicks++;
+            const a = anims[Math.floor(Math.random()*anims.length)];
+            hero.classList.add('animate__animated', a);
+            setTimeout(() => hero.classList.remove('animate__animated', a), 600);
+            
+            if(discoClicks === 5) {
+                b.classList.toggle('disco-mode');
+                discoClicks = 0;
+            }
+        }
+    });
+
+    // Убегающая кнопка
+    const runBtn = document.getElementById('run-btn');
+    runBtn.addEventListener('mouseover', () => {
+        runBtn.style.position = 'fixed';
+        runBtn.style.left = Math.random() * (window.innerWidth - 150) + 'px';
+        runBtn.style.top = Math.random() * (window.innerHeight - 50) + 'px';
+    });
+
+    // Плавное появление карточек при скролле
+    const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => { if(en.isIntersecting) en.target.classList.add('show'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.card').forEach(c => obs.observe(c));
+</script>
+</body>
+</html>
